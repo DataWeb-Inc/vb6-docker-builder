@@ -6,12 +6,28 @@ it compiles it under Wine — no Windows machine required.
 Visual Studio 6 / VB6 Enterprise + Service Pack 6 are installed into a Wine
 prefix **at image-build time**, so a build run starts in seconds.
 
+## First clone setup
+
+On a fresh clone, download and extract the installer media once:
+
+```bash
+./extract-media.sh                  # downloads cd.rar + sp6.rar; media/cd + media/sp6
+```
+
+This pulls `cd.rar` and `sp6.rar` from Cloudflare R2 and unpacks them into
+`media/cd` and `media/sp6` (gitignored). You only need to run it once per
+clone. Set `VB6_MEDIA_URL` to use a mirror with the same two objects.
+
 ## Build the image
 
-The installer media is not in this repo. You can either stage it into `media/`
-(gitignored) or point the build straight at your media.
+### Option 1 — use the extracted media (default)
 
-### Option 1 — stage into `media/` (default)
+```bash
+./build.sh                          # docker build -t vb6-builder:sp6 .
+```
+
+If you already have the installer trees unpacked elsewhere, you can instead
+populate `media/` with `prepare-media.sh`:
 
 ```bash
 ./scripts/prepare-media.sh          # media/cd  <- ../vb6studio_disk1
@@ -109,6 +125,7 @@ the OMR project did.
 ```
 Dockerfile                 image definition
 entrypoint.sh              -> /usr/local/bin/build-project.sh (the build driver)
+extract-media.sh           download + unpack cd.rar and sp6.rar into media/
 build.sh                   convenience wrapper for `docker build`
 env.example                template for .env (VB6_CD / VB6_SP6 / VB6_MEDIA_SOURCE)
 scripts/
